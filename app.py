@@ -1,6 +1,6 @@
 """
 Multimodal Frontend App (Streamlit)
-Connects to the local Multimodal Backend for Text, Image, Audio, and Video.
+Connects to the Multimodal Backend API for Text, Image, Audio, and Video.
 """
 
 from __future__ import annotations
@@ -17,7 +17,21 @@ import requests
 import streamlit as st
 from PIL import Image
 
-DEFAULT_BACKEND = os.environ.get("BACKEND_URL", "http://localhost:8000")
+def _get_config(key: str, default: str = "") -> str:
+    env_url = os.environ.get(key)
+    if env_url:
+        return env_url.strip()
+    try:
+        secret_url = st.secrets.get(key)
+        if secret_url:
+            return str(secret_url).strip()
+    except Exception:
+        pass
+    return default
+
+
+DEFAULT_BACKEND = _get_config("BACKEND_URL", "http://localhost:8000")
+FRONTEND_URL = _get_config("FRONTEND_URL")
 
 st.set_page_config(
     page_title="Multimodal Studio — Text, Image, Audio & Video",
@@ -57,7 +71,7 @@ def make_sample_gif() -> bytes:
 
 def check_backend(url: str) -> dict | None:
     try:
-        resp = requests.get(f"{url.rstrip('/')}/health", timeout=3)
+        resp = requests.get(f"{url.rstrip('/')}/health", timeout=15)
         if resp.status_code == 200:
             return resp.json()
     except Exception:
@@ -75,13 +89,18 @@ with st.sidebar:
         st.caption(f"API overview: {backend_url}")
         st.caption(f"Modalities: {', '.join(health.get('modalities', []))}")
     else:
-        st.error("Backend not reachable. Start `backend.py` first.")
+        st.error(
+            "Backend not reachable yet. If hosted on Render's free tier, wait ~30–50s for wake-up and refresh. "
+            "For local use, start `backend.py` first."
+        )
 
     st.divider()
     st.markdown("**Quick Links**")
-    st.markdown(f"- Frontend: `http://localhost:8502`")
+    if FRONTEND_URL:
+        st.markdown(f"- Frontend: [{FRONTEND_URL}]({FRONTEND_URL})")
     st.markdown(f"- Backend API: [{backend_url}]({backend_url})")
     st.markdown(f"- Health Check: [{backend_url}/health]({backend_url}/health)")
+    st.markdown(f"- OpenAPI Spec: [{backend_url}/openapi.json]({backend_url}/openapi.json)")
 
     st.divider()
     st.markdown("**Download Project Files**")
@@ -90,6 +109,8 @@ with st.sidebar:
         ("backend.py", "text/x-python"),
         ("app.py", "text/x-python"),
         ("requirements.txt", "text/plain"),
+        ("requirements-backend.txt", "text/plain"),
+        ("render.yaml", "text/yaml"),
         ("start_app.ps1", "text/plain"),
         ("Procfile", "text/plain"),
         ("railway.json", "application/json"),
@@ -123,7 +144,7 @@ with st.sidebar:
 
 
 st.title("Multimodal Studio")
-st.caption("Run text, image, audio, and video processing end-to-end through the local backend API.")
+st.caption("Run text, image, audio, and video processing end-to-end through the configured backend API.")
 
 tab_text, tab_image, tab_audio, tab_video, tab_all = st.tabs(
     ["📝 Text", "🖼️ Image", "🔊 Audio", "🎬 Video", "🔗 All-in-One"]
@@ -153,7 +174,7 @@ with tab_text:
             resp = requests.post(
                 f"{backend_url}/api/text",
                 json={"text": text_input, "transform": text_transform, "max_keywords": max_kw},
-                timeout=15,
+                timeout=60,
             )
             data = resp.json()
             if resp.status_code != 200:
@@ -220,7 +241,7 @@ with tab_image:
                         "contrast": str(contrast),
                         "max_width": str(int(max_width)),
                     },
-                    timeout=30,
+                    timeout=60,
                 )
                 data = resp.json()
                 if resp.status_code != 200:
@@ -305,7 +326,7 @@ with tab_audio:
                     f"{backend_url}/api/audio",
                     files={"file": (audio_name, audio_bytes, audio_mime)},
                     data={"transform": audio_transform},
-                    timeout=30,
+                    timeout=60,
                 )
                 data = resp.json()
                 if resp.status_code != 200:
@@ -391,7 +412,7 @@ with tab_video:
                     f"{backend_url}/api/video",
                     files={"file": (video_name, video_bytes, video_mime)},
                     data={"max_keyframes": str(max_kf)},
-                    timeout=30,
+                    timeout=60,
                 )
                 data = resp.json()
                 if resp.status_code != 200:
@@ -453,7 +474,7 @@ with tab_all:
                 f"{backend_url}/api/analyze",
                 data=form_data,
                 files=files if files else None,
-                timeout=45,
+                timeout=90,
             )
             payload = resp.json()
             if resp.status_code != 200:

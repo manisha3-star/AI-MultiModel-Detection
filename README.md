@@ -61,6 +61,35 @@ Then open:
 | `HOST` | `0.0.0.0` | `backend.py` (`python backend.py`) |
 | `PORT` / `BACKEND_PORT` | `8000` | `backend.py`, `Procfile`, `railway.json` |
 
-## Deployment Notes
+## Deployment
 
-`Procfile` and `railway.json` deploy the **backend only** (`uvicorn backend:app --host 0.0.0.0 --port ${PORT:-8000}`). To host the frontend separately (e.g., Streamlit Community Cloud), point the `BACKEND_URL` environment variable to your deployed backend URL.
+### 1. Backend on Render (Free Tier)
+
+This repo includes `render.yaml` and a lightweight `requirements-backend.txt` for Render.
+
+1. Go to [https://dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service** (or **Blueprint** to auto-import `render.yaml`).
+2. Connect the GitHub repo `manisha3-star/AI-MultiModel-Detection`.
+3. Use these settings if creating a **Web Service** manually:
+   - **Runtime:** Python 3
+   - **Build Command:** `pip install -r requirements-backend.txt`
+   - **Start Command:** `uvicorn backend:app --host 0.0.0.0 --port $PORT`
+   - **Instance Type:** Free
+   - **Health Check Path:** `/health`
+4. Copy the live backend URL (e.g., `https://multimodal-studio-backend.onrender.com`).
+
+> Note: Render free-tier services sleep after ~15 minutes of inactivity, so the first request after idle may take ~30–50 seconds to wake up.
+
+### 2. Frontend on Streamlit Community Cloud
+
+1. Go to [https://share.streamlit.io](https://share.streamlit.io) → **Create app**.
+2. Select repository `manisha3-star/AI-MultiModel-Detection`, branch `main`, main file path `app.py`.
+3. Open **Advanced settings → Secrets** and add:
+   ```toml
+   BACKEND_URL = "https://<your-render-service>.onrender.com"
+   ```
+4. Click **Deploy!**
+5. *(Optional)* In Render → **Environment**, set `FRONTEND_URL` to your live `https://<app>.streamlit.app` URL so the backend homepage links back to the frontend.
+
+### Alternative: Railway (Backend)
+
+`Procfile` and `railway.json` are also included if you prefer deploying the backend on Railway (`uvicorn backend:app --host 0.0.0.0 --port ${PORT:-8000}`).

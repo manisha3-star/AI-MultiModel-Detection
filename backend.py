@@ -760,6 +760,13 @@ def analyze_video(data: bytes, filename: str, max_keyframes: int = 4) -> dict[st
 
 async def homepage(request: Request) -> HTMLResponse:
     uptime = round(time.time() - START_TIME, 1)
+    frontend_url = os.environ.get("FRONTEND_URL", "").strip()
+    if frontend_url:
+        from html import escape
+        safe_url = escape(frontend_url, quote=True)
+        frontend_html = f'<a href="{safe_url}" target="_blank">{safe_url}</a>'
+    else:
+        frontend_html = "<span>Set <code>FRONTEND_URL</code> in environment variables</span>"
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -802,7 +809,7 @@ async def homepage(request: Request) -> HTMLResponse:
 
     <div class="card">
       <strong>Frontend App:</strong>
-      <a href="{os.environ.get('FRONTEND_URL', 'http://localhost:8502')}" target="_blank">{os.environ.get('FRONTEND_URL', 'http://localhost:8502')}</a>
+      {frontend_html}
       &nbsp;&bull;&nbsp;
       <strong>Health:</strong> <a href="/health">/health</a>
       &nbsp;&bull;&nbsp;
