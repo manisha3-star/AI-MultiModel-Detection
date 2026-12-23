@@ -1,0 +1,8 @@
+starlette
+uvicorn
+python-multipart
+streamlit
+requests
+numpy
+pandas
+pillow
