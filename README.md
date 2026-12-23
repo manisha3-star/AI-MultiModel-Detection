@@ -48,15 +48,15 @@ streamlit run app.py --server.port 8502 --server.address 127.0.0.1 --server.head
 
 Then open:
 - Frontend: `http://localhost:8502`
-- Backend API overview: `http://localhost:8000`
-- Health check: `http://localhost:8000/health`
-- OpenAPI spec: `http://localhost:8000/openapi.json`
+- Backend API: `https://ai-multimodel-detection.onrender.com`
+- Health Check: `https://ai-multimodel-detection.onrender.com/health`
+- OpenAPI Spec: `https://ai-multimodel-detection.onrender.com/openapi.json`
 
 ## Environment Variables
 
 | Variable | Default | Used by |
 | --- | --- | --- |
-| `BACKEND_URL` | `http://localhost:8000` | `app.py` |
+| `BACKEND_URL` | `https://ai-multimodel-detection.onrender.com` | `app.py` |
 | `FRONTEND_URL` | `http://localhost:8502` | `backend.py` (link shown on `/`) |
 | `HOST` | `0.0.0.0` | `backend.py` (`python backend.py`) |
 | `PORT` / `BACKEND_PORT` | `8000` | `backend.py`, `Procfile`, `railway.json` |
@@ -85,7 +85,7 @@ This repo includes `render.yaml` and a lightweight `requirements-backend.txt` fo
 2. Select repository `manisha3-star/AI-MultiModel-Detection`, branch `main`, main file path `app.py`.
 3. Open **Advanced settings → Secrets** and add:
    ```toml
-   BACKEND_URL = "https://<your-render-service>.onrender.com"
+   BACKEND_URL = "https://ai-multimodel-detection.onrender.com"
    ```
 4. Click **Deploy!**
 5. *(Optional)* In Render → **Environment**, set `FRONTEND_URL` to your live `https://<app>.streamlit.app` URL so the backend homepage links back to the frontend.

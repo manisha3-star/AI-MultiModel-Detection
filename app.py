@@ -30,7 +30,7 @@ def _get_config(key: str, default: str = "") -> str:
     return default
 
 
-DEFAULT_BACKEND = _get_config("BACKEND_URL", "http://localhost:8000")
+DEFAULT_BACKEND = _get_config("BACKEND_URL", "https://ai-multimodel-detection.onrender.com")
 FRONTEND_URL = _get_config("FRONTEND_URL")
 
 st.set_page_config(
